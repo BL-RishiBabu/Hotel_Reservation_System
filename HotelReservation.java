@@ -113,9 +113,6 @@ public class HotelReservation {
         Hotel bestRatedHotel = reservation.findBestRatedHotelForDateRange(startDate, endDate);
         int bestRatedCost = bestRatedHotel != null ? reservation.calculateRegularCustomerCost(bestRatedHotel, startDate, endDate) : 0;
 
-        System.out.println("UC-5: Add ratings to each hotel");
-        System.out.println("UC-4: Find the cheapest hotel for a given date range based on weekday and weekend rates");
-        System.out.println("UC-6: Find the cheapest best rated hotel for a given date range");
         System.out.println("Search dates: " + startDate + " to " + endDate);
         System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
         System.out.println("Total cost: " + cheapestCost);
