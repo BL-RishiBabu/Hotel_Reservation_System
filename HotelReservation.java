@@ -41,6 +41,13 @@ public class HotelReservation {
                 .orElse(null);
     }
 
+    public Hotel findCheapestBestRatedHotelForDateRange(LocalDate startDate, LocalDate endDate) {
+        return hotels.stream()
+                .min(Comparator.comparingInt((Hotel hotel) -> calculateRegularCustomerCost(hotel, startDate, endDate))
+                        .thenComparing(Comparator.comparingInt(Hotel::getRating).reversed()))
+                .orElse(null);
+    }
+
     public int calculateRegularCustomerCost(Hotel hotel, LocalDate startDate, LocalDate endDate) {
         int totalCost = 0;
         LocalDate currentDate = startDate;
@@ -93,10 +100,16 @@ public class HotelReservation {
         Hotel cheapestHotel = reservation.findCheapestHotelForDateRange(startDate, endDate);
         int cheapestCost = cheapestHotel != null ? reservation.calculateRegularCustomerCost(cheapestHotel, startDate, endDate) : 0;
 
+        Hotel cheapestBestRatedHotel = reservation.findCheapestBestRatedHotelForDateRange(startDate, endDate);
+        int cheapestBestRatedCost = cheapestBestRatedHotel != null ? reservation.calculateRegularCustomerCost(cheapestBestRatedHotel, startDate, endDate) : 0;
+
         System.out.println("UC-5: Add ratings to each hotel");
         System.out.println("UC-4: Find the cheapest hotel for a given date range based on weekday and weekend rates");
+        System.out.println("UC-6: Find the cheapest best rated hotel for a given date range");
         System.out.println("Search dates: " + startDate + " to " + endDate);
         System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
         System.out.println("Total cost: " + cheapestCost);
+        System.out.println("Cheapest best rated hotel for regular customer: " + (cheapestBestRatedHotel != null ? cheapestBestRatedHotel.getName() : "None"));
+        System.out.println("Total cost for cheapest best rated hotel: " + cheapestBestRatedCost);
     }
 }
