@@ -69,12 +69,24 @@ public class HotelReservation {
                 .orElse(null);
     }
 
-        public Hotel findCheapestBestRatedHotelForDateRangeReward(LocalDate startDate, LocalDate endDate) {
+    public Hotel findCheapestBestRatedHotelForDateRangeReward(LocalDate startDate, LocalDate endDate) {
         return hotels.stream()
-            .min(Comparator.comparingInt((Hotel hotel) -> calculateRewardCustomerCost(hotel, startDate, endDate))
-                .thenComparing(Comparator.comparingInt(Hotel::getRating).reversed()))
-            .orElse(null);
-        }
+                .min(Comparator.comparingInt((Hotel hotel) -> calculateRewardCustomerCost(hotel, startDate, endDate))
+                        .thenComparing(Comparator.comparingInt(Hotel::getRating).reversed()))
+                .orElse(null);
+    }
+
+    public Hotel findCheapestBestRatedHotelForDateRangeRewardStreams(LocalDate startDate, LocalDate endDate) {
+        int minCost = hotels.stream()
+                .mapToInt(h -> calculateRewardCustomerCost(h, startDate, endDate))
+                .min()
+                .orElse(Integer.MAX_VALUE);
+
+        return hotels.stream()
+                .filter(h -> calculateRewardCustomerCost(h, startDate, endDate) == minCost)
+                .max(Comparator.comparingInt(Hotel::getRating))
+                .orElse(null);
+    }
 
     public int calculateRewardCustomerCost(Hotel hotel, LocalDate startDate, LocalDate endDate) {
         int totalCost = 0;
@@ -133,7 +145,6 @@ public class HotelReservation {
         reservation.addRatesToHotel("Bridgewood", 160, 60);
         reservation.addRatesToHotel("Ridgewood", 220, 150);
 
-        // UC-8: add special rates for reward customers (loyalty program)
         reservation.addRewardRatesToHotel("Lakewood", 80, 80);
         reservation.addRewardRatesToHotel("Bridgewood", 110, 50);
         reservation.addRewardRatesToHotel("Ridgewood", 150, 100);
@@ -156,11 +167,9 @@ public class HotelReservation {
         Hotel bestRatedHotel = reservation.findBestRatedHotelForDateRange(startDate, endDate);
         int bestRatedCost = bestRatedHotel != null ? reservation.calculateRegularCustomerCost(bestRatedHotel, startDate, endDate) : 0;
 
-        // Find cheapest hotel for reward customer for the same date range
         Hotel cheapestRewardHotel = reservation.findCheapestHotelForDateRangeReward(startDate, endDate);
         int cheapestRewardCost = cheapestRewardHotel != null ? reservation.calculateRewardCustomerCost(cheapestRewardHotel, startDate, endDate) : 0;
 
-        // UC-9: Find the cheapest best rated hotel for a given date range for a reward customer
         Hotel cheapestBestRatedRewardHotel = reservation.findCheapestBestRatedHotelForDateRangeReward(startDate, endDate);
         int cheapestBestRatedRewardCost = cheapestBestRatedRewardHotel != null ? reservation.calculateRewardCustomerCost(cheapestBestRatedRewardHotel, startDate, endDate) : 0;
 
@@ -173,8 +182,14 @@ public class HotelReservation {
         System.out.println("Total cost for best rated hotel: " + bestRatedCost);
         System.out.println("Cheapest hotel for reward customer: " + (cheapestRewardHotel != null ? cheapestRewardHotel.getName() : "None"));
         System.out.println("Total cost for reward customer: " + cheapestRewardCost);
-        System.out.println("UC-9: Find the cheapest best rated hotel for a reward customer");
+        System.out.println("Find the cheapest best rated hotel for a reward customer");
         System.out.println("Cheapest best rated hotel for reward customer: " + (cheapestBestRatedRewardHotel != null ? cheapestBestRatedRewardHotel.getName() : "None"));
         System.out.println("Total cost for cheapest best rated reward hotel: " + cheapestBestRatedRewardCost);
+
+        Hotel cheapestBestRatedRewardHotelStreams = reservation.findCheapestBestRatedHotelForDateRangeRewardStreams(startDate, endDate);
+        int cheapestBestRatedRewardCostStreams = cheapestBestRatedRewardHotelStreams != null ? reservation.calculateRewardCustomerCost(cheapestBestRatedRewardHotelStreams, startDate, endDate) : 0;
+        System.out.println("UC-10: Find the cheapest best rated hotel for a reward customer using Java Streams");
+        System.out.println("Cheapest best rated (streams) for reward customer: " + (cheapestBestRatedRewardHotelStreams != null ? cheapestBestRatedRewardHotelStreams.getName() : "None"));
+        System.out.println("Total cost (streams): " + cheapestBestRatedRewardCostStreams);
     }
 }
