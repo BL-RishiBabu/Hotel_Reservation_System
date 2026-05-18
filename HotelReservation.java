@@ -31,6 +31,14 @@ public class HotelReservation {
         hotel.setRegularRates(regularWeekdayRate, regularWeekendRate);
     }
 
+    public void addRewardRatesToHotel(String hotelName, int rewardWeekdayRate, int rewardWeekendRate) {
+        Hotel hotel = hotels.stream()
+                .filter(h -> h.getName().equalsIgnoreCase(hotelName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Hotel not found: " + hotelName));
+        hotel.setRewardRates(rewardWeekdayRate, rewardWeekendRate);
+    }
+
     public List<Hotel> getHotels() {
         return new ArrayList<>(hotels);
     }
@@ -53,6 +61,29 @@ public class HotelReservation {
                 .max(Comparator.comparingInt(Hotel::getRating)
                         .thenComparing(Comparator.comparingInt(hotel -> -calculateRegularCustomerCost(hotel, startDate, endDate))))
                 .orElse(null);
+    }
+
+    public Hotel findCheapestHotelForDateRangeReward(LocalDate startDate, LocalDate endDate) {
+        return hotels.stream()
+                .min(Comparator.comparingInt(hotel -> calculateRewardCustomerCost(hotel, startDate, endDate)))
+                .orElse(null);
+    }
+
+    public int calculateRewardCustomerCost(Hotel hotel, LocalDate startDate, LocalDate endDate) {
+        int totalCost = 0;
+        LocalDate currentDate = startDate;
+
+        while (!currentDate.isAfter(endDate)) {
+            DayOfWeek dayOfWeek = currentDate.getDayOfWeek();
+            if (dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY) {
+                totalCost += hotel.getRewardWeekendRate();
+            } else {
+                totalCost += hotel.getRewardWeekdayRate();
+            }
+            currentDate = currentDate.plusDays(1);
+        }
+
+        return totalCost;
     }
 
     public int calculateRegularCustomerCost(Hotel hotel, LocalDate startDate, LocalDate endDate) {
@@ -95,6 +126,11 @@ public class HotelReservation {
         reservation.addRatesToHotel("Bridgewood", 160, 60);
         reservation.addRatesToHotel("Ridgewood", 220, 150);
 
+        // UC-8: add special rates for reward customers (loyalty program)
+        reservation.addRewardRatesToHotel("Lakewood", 80, 80);
+        reservation.addRewardRatesToHotel("Bridgewood", 110, 50);
+        reservation.addRewardRatesToHotel("Ridgewood", 150, 100);
+
         System.out.println("Welcome to Hotel Reservation Program");
         System.out.println();
 
@@ -113,6 +149,10 @@ public class HotelReservation {
         Hotel bestRatedHotel = reservation.findBestRatedHotelForDateRange(startDate, endDate);
         int bestRatedCost = bestRatedHotel != null ? reservation.calculateRegularCustomerCost(bestRatedHotel, startDate, endDate) : 0;
 
+        // Find cheapest hotel for reward customer for the same date range
+        Hotel cheapestRewardHotel = reservation.findCheapestHotelForDateRangeReward(startDate, endDate);
+        int cheapestRewardCost = cheapestRewardHotel != null ? reservation.calculateRewardCustomerCost(cheapestRewardHotel, startDate, endDate) : 0;
+
         System.out.println("Search dates: " + startDate + " to " + endDate);
         System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
         System.out.println("Total cost: " + cheapestCost);
@@ -120,5 +160,7 @@ public class HotelReservation {
         System.out.println("Total cost for cheapest best rated hotel: " + cheapestBestRatedCost);
         System.out.println("Best rated hotel for regular customer: " + (bestRatedHotel != null ? bestRatedHotel.getName() : "None"));
         System.out.println("Total cost for best rated hotel: " + bestRatedCost);
+        System.out.println("Cheapest hotel for reward customer: " + (cheapestRewardHotel != null ? cheapestRewardHotel.getName() : "None"));
+        System.out.println("Total cost for reward customer: " + cheapestRewardCost);
     }
 }
