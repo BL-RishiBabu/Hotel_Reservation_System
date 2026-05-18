@@ -11,8 +11,16 @@ public class HotelReservation {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dMMMyyyy", Locale.ENGLISH);
     private final List<Hotel> hotels = new ArrayList<>();
 
-    public void addHotel(String name, int rating, int regularWeekdayRate, int regularWeekendRate) {
-        hotels.add(new Hotel(name, rating, regularWeekdayRate, regularWeekendRate));
+    public void addHotel(String name, int rating) {
+        hotels.add(new Hotel(name, rating));
+    }
+
+    public void addRatesToHotel(String hotelName, int regularWeekdayRate, int regularWeekendRate) {
+        Hotel hotel = hotels.stream()
+                .filter(h -> h.getName().equalsIgnoreCase(hotelName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Hotel not found: " + hotelName));
+        hotel.setRegularRates(regularWeekdayRate, regularWeekendRate);
     }
 
     public List<Hotel> getHotels() {
@@ -53,13 +61,15 @@ public class HotelReservation {
     public static void main(String[] args) {
         HotelReservation reservation = new HotelReservation();
 
-        reservation.addHotel("Lakewood", 3, 110, 90);
-        reservation.addHotel("Bridgewood", 4, 160, 60);
-        reservation.addHotel("Ridgewood", 5, 220, 150);
+        reservation.addHotel("Lakewood", 3);
+        reservation.addHotel("Bridgewood", 4);
+        reservation.addHotel("Ridgewood", 5);
+
+        reservation.addRatesToHotel("Lakewood", 110, 90);
+        reservation.addRatesToHotel("Bridgewood", 160, 60);
+        reservation.addRatesToHotel("Ridgewood", 220, 150);
 
         System.out.println("Welcome to Hotel Reservation Program");
-        System.out.println("UC-1: Add hotel details with regular customer rates");
-        System.out.println("UC-2: Find the cheapest hotel for a given date range");
         System.out.println();
 
         System.out.println("Hotels in the system:");
