@@ -69,6 +69,13 @@ public class HotelReservation {
                 .orElse(null);
     }
 
+        public Hotel findCheapestBestRatedHotelForDateRangeReward(LocalDate startDate, LocalDate endDate) {
+        return hotels.stream()
+            .min(Comparator.comparingInt((Hotel hotel) -> calculateRewardCustomerCost(hotel, startDate, endDate))
+                .thenComparing(Comparator.comparingInt(Hotel::getRating).reversed()))
+            .orElse(null);
+        }
+
     public int calculateRewardCustomerCost(Hotel hotel, LocalDate startDate, LocalDate endDate) {
         int totalCost = 0;
         LocalDate currentDate = startDate;
@@ -153,6 +160,10 @@ public class HotelReservation {
         Hotel cheapestRewardHotel = reservation.findCheapestHotelForDateRangeReward(startDate, endDate);
         int cheapestRewardCost = cheapestRewardHotel != null ? reservation.calculateRewardCustomerCost(cheapestRewardHotel, startDate, endDate) : 0;
 
+        // UC-9: Find the cheapest best rated hotel for a given date range for a reward customer
+        Hotel cheapestBestRatedRewardHotel = reservation.findCheapestBestRatedHotelForDateRangeReward(startDate, endDate);
+        int cheapestBestRatedRewardCost = cheapestBestRatedRewardHotel != null ? reservation.calculateRewardCustomerCost(cheapestBestRatedRewardHotel, startDate, endDate) : 0;
+
         System.out.println("Search dates: " + startDate + " to " + endDate);
         System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
         System.out.println("Total cost: " + cheapestCost);
@@ -162,5 +173,8 @@ public class HotelReservation {
         System.out.println("Total cost for best rated hotel: " + bestRatedCost);
         System.out.println("Cheapest hotel for reward customer: " + (cheapestRewardHotel != null ? cheapestRewardHotel.getName() : "None"));
         System.out.println("Total cost for reward customer: " + cheapestRewardCost);
+        System.out.println("UC-9: Find the cheapest best rated hotel for a reward customer");
+        System.out.println("Cheapest best rated hotel for reward customer: " + (cheapestBestRatedRewardHotel != null ? cheapestBestRatedRewardHotel.getName() : "None"));
+        System.out.println("Total cost for cheapest best rated reward hotel: " + cheapestBestRatedRewardCost);
     }
 }
