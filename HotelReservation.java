@@ -1,7 +1,14 @@
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public class HotelReservation {
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dMMMyyyy", Locale.ENGLISH);
     private final List<Hotel> hotels = new ArrayList<>();
 
     public void addHotel(String name, int rating, int regularWeekdayRate, int regularWeekendRate) {
@@ -10,6 +17,37 @@ public class HotelReservation {
 
     public List<Hotel> getHotels() {
         return new ArrayList<>(hotels);
+    }
+
+    public Hotel findCheapestHotel(LocalDate startDate, LocalDate endDate) {
+        return hotels.stream()
+                .min(Comparator.comparingInt(hotel -> calculateRegularCustomerCost(hotel, startDate, endDate)))
+                .orElse(null);
+    }
+
+    public int calculateRegularCustomerCost(Hotel hotel, LocalDate startDate, LocalDate endDate) {
+        int totalCost = 0;
+        LocalDate currentDate = startDate;
+
+        while (!currentDate.isAfter(endDate)) {
+            DayOfWeek dayOfWeek = currentDate.getDayOfWeek();
+            if (dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY) {
+                totalCost += hotel.getRegularWeekendRate();
+            } else {
+                totalCost += hotel.getRegularWeekdayRate();
+            }
+            currentDate = currentDate.plusDays(1);
+        }
+
+        return totalCost;
+    }
+
+    public static LocalDate parseDate(String dateString) {
+        try {
+            return LocalDate.parse(dateString, DATE_FORMAT);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date: " + dateString + ". Expected format is ddMMMyyyy.", e);
+        }
     }
 
     public static void main(String[] args) {
@@ -21,8 +59,20 @@ public class HotelReservation {
 
         System.out.println("Welcome to Hotel Reservation Program");
         System.out.println("UC-1: Add hotel details with regular customer rates");
+        System.out.println("UC-2: Find the cheapest hotel for a given date range");
         System.out.println();
+
         System.out.println("Hotels in the system:");
         reservation.getHotels().forEach(System.out::println);
+        System.out.println();
+
+        LocalDate startDate = parseDate("15Sep2020");
+        LocalDate endDate = parseDate("16Sep2020");
+        Hotel cheapestHotel = reservation.findCheapestHotel(startDate, endDate);
+        int cheapestCost = cheapestHotel != null ? reservation.calculateRegularCustomerCost(cheapestHotel, startDate, endDate) : 0;
+
+        System.out.println("Search dates: " + startDate + " to " + endDate);
+        System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
+        System.out.println("Total cost: " + cheapestCost);
     }
 }
