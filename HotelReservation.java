@@ -27,7 +27,7 @@ public class HotelReservation {
         return new ArrayList<>(hotels);
     }
 
-    public Hotel findCheapestHotel(LocalDate startDate, LocalDate endDate) {
+    public Hotel findCheapestHotelForDateRange(LocalDate startDate, LocalDate endDate) {
         return hotels.stream()
                 .min(Comparator.comparingInt(hotel -> calculateRegularCustomerCost(hotel, startDate, endDate)))
                 .orElse(null);
@@ -78,9 +78,10 @@ public class HotelReservation {
 
         LocalDate startDate = parseDate("15Sep2020");
         LocalDate endDate = parseDate("16Sep2020");
-        Hotel cheapestHotel = reservation.findCheapestHotel(startDate, endDate);
+        Hotel cheapestHotel = reservation.findCheapestHotelForDateRange(startDate, endDate);
         int cheapestCost = cheapestHotel != null ? reservation.calculateRegularCustomerCost(cheapestHotel, startDate, endDate) : 0;
 
+        System.out.println("UC-4: Find the cheapest hotel for a given date range based on weekday and weekend rates");
         System.out.println("Search dates: " + startDate + " to " + endDate);
         System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
         System.out.println("Total cost: " + cheapestCost);
