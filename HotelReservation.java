@@ -11,8 +11,16 @@ public class HotelReservation {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dMMMyyyy", Locale.ENGLISH);
     private final List<Hotel> hotels = new ArrayList<>();
 
-    public void addHotel(String name, int rating) {
-        hotels.add(new Hotel(name, rating));
+    public void addHotel(String name) {
+        hotels.add(new Hotel(name));
+    }
+
+    public void addRatingToHotel(String hotelName, int rating) {
+        Hotel hotel = hotels.stream()
+                .filter(h -> h.getName().equalsIgnoreCase(hotelName))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Hotel not found: " + hotelName));
+        hotel.setRating(rating);
     }
 
     public void addRatesToHotel(String hotelName, int regularWeekdayRate, int regularWeekendRate) {
@@ -61,9 +69,13 @@ public class HotelReservation {
     public static void main(String[] args) {
         HotelReservation reservation = new HotelReservation();
 
-        reservation.addHotel("Lakewood", 3);
-        reservation.addHotel("Bridgewood", 4);
-        reservation.addHotel("Ridgewood", 5);
+        reservation.addHotel("Lakewood");
+        reservation.addHotel("Bridgewood");
+        reservation.addHotel("Ridgewood");
+
+        reservation.addRatingToHotel("Lakewood", 3);
+        reservation.addRatingToHotel("Bridgewood", 4);
+        reservation.addRatingToHotel("Ridgewood", 5);
 
         reservation.addRatesToHotel("Lakewood", 110, 90);
         reservation.addRatesToHotel("Bridgewood", 160, 60);
@@ -81,6 +93,7 @@ public class HotelReservation {
         Hotel cheapestHotel = reservation.findCheapestHotelForDateRange(startDate, endDate);
         int cheapestCost = cheapestHotel != null ? reservation.calculateRegularCustomerCost(cheapestHotel, startDate, endDate) : 0;
 
+        System.out.println("UC-5: Add ratings to each hotel");
         System.out.println("UC-4: Find the cheapest hotel for a given date range based on weekday and weekend rates");
         System.out.println("Search dates: " + startDate + " to " + endDate);
         System.out.println("Cheapest hotel for regular customer: " + (cheapestHotel != null ? cheapestHotel.getName() : "None"));
